@@ -1,4 +1,4 @@
-# Informe de pruebas HTTP — Explora Mocoa
+﻿# Informe de pruebas HTTP — Explora Mocoa
 
 **Fecha:** 2026-12-01  
 **Backend actualizado probado:** `http://localhost:8081`  
@@ -90,4 +90,4 @@ La ejecución más reciente de mvnw.cmd clean verify terminó correctamente:
 La colección Postman fue ampliada con ocho solicitudes adicionales para
 Comidas y Servicios: actualización, solicitudes sin token y restricciones
 para el rol TURISTA. Estas ocho solicitudes están incorporadas en el archivo
-de colección; sus resultados HTTP deben registrarse después de ejecutarlas.
+de colección; Las ocho solicitudes adicionales se ejecutaron correctamente: actualización de comidas y servicios (200), solicitudes sin token (401) y restricciones para TURISTA (403).

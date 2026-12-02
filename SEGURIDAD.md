@@ -1,4 +1,4 @@
-# Seguridad del proyecto — Spring Security + JWT + BCrypt
+﻿# Seguridad del proyecto — Spring Security + JWT + BCrypt
 
 Este documento explica **qué se creó, qué se modificó y cómo funciona** la seguridad
 implementada en `expora_mocoa`: autenticación con **JWT**, autorización por
@@ -267,8 +267,8 @@ admin.contrasena=${ADMIN_PASSWORD}
 | `/api/auth/**` | todos | 🌍 Público (login/registro) |
 | `/api/lugares/**`, `/api/eventos/**`, `/api/comidas/**`, `/api/categorias/**`, `/api/servicios/**`, `/api/resenas/**` | `GET` | 🌍 Público (catálogo visible sin cuenta) |
 | `/api/lugares/**`, `/api/eventos/**`, `/api/comidas/**`, `/api/categorias/**`, `/api/servicios/**` | `POST`, `PUT`, `DELETE` | 🔒 `PROPIETARIO` o `ADMIN` (quienes publican) |
-| `/api/resenas/**` (escritura; el `GET` ya es público) | `POST`, `PUT`, `DELETE` | 🔒 Autenticado (cualquier rol) |
-| `/api/ordenes/**`, `/api/items-orden/**` | todos | 🔒 Autenticado (cualquier rol) |
+| `/api/resenas/**` (escritura; el `GET` ya es público) | `POST`, `PUT`, `DELETE` | 🔒 TURISTA o ADMIN |
+| `/api/ordenes/**`, `/api/items-orden/**` | todos | 🔒 Cualquier usuario autenticado |
 | `/api/usuarios/**`, `/api/roles/**` | todos | 🔒 Solo `ADMIN` |
 | cualquier otra | — | 🔒 Autenticado |
 
@@ -292,7 +292,7 @@ Notas:
 1. Spring crea el PasswordEncoder (BCrypt) y el resto de beans.
 2. DataInitializer.run():
    - INSERT roles ADMIN, PROPIETARIO, TURISTA (si faltan).
-   - INSERT usuario admin@expora.com con hash BCrypt y rol ADMIN.
+   - Crea el usuario administrador con los valores configurados en admin.nombre, admin.correo y admin.contrasena. La contraseña se almacena mediante BCrypt.
 3. La app queda lista: ya puedes loguearte como admin.
 ```
 
@@ -306,7 +306,7 @@ Content-Type: application/json
 ```
 
 ```
-→ 201 { "token": "eyJhbG...", "correo": "ana@mail.com",
+→ 201 { "token": "<TOKEN_JWT>", "correo": "ana@mail.com",
         "nombre": "Ana", "rol": "TURISTA" }
 ```
 
@@ -319,11 +319,11 @@ La contraseña queda en MySQL como algo tipo
 POST /api/auth/login
 Content-Type: application/json
 
-{ "correo": "admin@expora.com", "contrasena": "admin123" }
+{ "correo": "<CORREO_ADMIN_CONFIGURADO>", "contrasena": "<CONTRASENA_ADMIN_CONFIGURADA>" }
 ```
 
 ```
-→ 200 { "token": "eyJhbG...", "correo": "admin@expora.com",
+→ 200 { "token": "<TOKEN_JWT>", "correo": "<CORREO_ADMIN_CONFIGURADO>",
         "nombre": "Administrador", "rol": "ADMIN" }
 → credenciales malas: 401 { "error": "Credenciales inválidas..." }
 ```
@@ -332,7 +332,7 @@ Content-Type: application/json
 
 ```http
 GET /api/usuarios
-Authorization: Bearer eyJhbG...
+Authorization: Bearer <TOKEN_JWT>
 ```
 
 ```
@@ -349,18 +349,17 @@ Authorization: Bearer eyJhbG...
 1. Crea la BD si no existe: `CREATE DATABASE explora_mocoa;`
    (el nombre viene de `spring.datasource.url`).
 2. Arranca: `./mvnw spring-boot:run` (o desde tu IDE).
-   - Mira el log: `>>> Usuario ADMIN creado: admin@expora.com`
+   - Mira el log: `>>> Usuario ADMIN creado: <CORREO_ADMIN_CONFIGURADO>`
      (o `... ya existe ...` en reinicios).
 3. Login admin:
    `POST http://localhost:8080/api/auth/login`
-   body `{ "correo": "admin@expora.com", "contrasena": "admin123" }`.
+   body `{ "correo": "<CORREO_ADMIN_CONFIGURADO>", "contrasena": "<CONTRASENA_ADMIN_CONFIGURADA>" }`.
 4. Copia el `token` y úsalo:
    `GET http://localhost:8080/api/usuarios`
    con header `Authorization: Bearer <token>` → **200**.
 5. Sin header → **401/403**. Con token de turista en `/api/usuarios` → **403**.
 6. Registro: `POST /api/auth/register` como en §6.2 → **201** + token.
-7. Verifica el hash en MySQL:
-   `SELECT correo, contrasena FROM usuarios;` → verás `$2a$...`, jamás texto plano.
+
 
 ---
 
