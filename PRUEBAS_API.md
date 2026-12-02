@@ -10,7 +10,7 @@
 
 | Prueba | Resultado |
 |---|---:|
-| Maven (`mvnw.cmd test`) | 28 aprobadas; 0 fallos; 0 errores; 0 omitidas |
+| Maven (`mvnw.cmd clean verify`) | 40 aprobadas; 0 fallos; 0 errores; 0 omitidas |
 | HTTP contra la aplicación actualizada | 55 aprobadas; 0 fallidas |
 | Respuestas verificadas | `200`, `201`, `400`, `401`, `403`, `404` |
 
@@ -77,7 +77,17 @@ Para apuntar a `localhost:8080`, primero reinicie allí la aplicación con el c�
 
 - La configuración principal obtiene la conexión MySQL, la clave JWT y las credenciales del administrador de variables de entorno. Spring Boot importa el archivo local `.env`; `.gitignore` lo excluye y `.env.example` solo contiene valores de ejemplo.
 - Las pruebas Maven usan una configuración separada con H2 en memoria y `create-drop`; no se conectan a MySQL ni eliminan sus registros.
-- `mvn clean verify` pasó con JDK 17: 28 pruebas aprobadas, sin fallos ni errores.
+- `mvn clean verify` pasó con JDK 17: 40 pruebas aprobadas, sin fallos ni errores.
 - La prueba de arranque con `.env` cargó los parámetros e intentó conectarse a MySQL, pero el servidor rechazó la autenticación. Actualiza `DB_USERNAME`/`DB_PASSWORD` en tu `.env` local con credenciales vigentes antes de iniciar el backend. No se imprimieron sus valores.
 - Se retiraron los secretos literales del árbol de trabajo y de los ejemplos documentales. Si esos valores estuvieron en commits previos, rótalos antes de publicar; este cambio no reescribe el historial Git.
 - Las modificaciones preexistentes de `SecurityConfig.java` se revisaron y conservaron.
+
+## Actualización del 2 de diciembre de 2026
+
+La ejecución más reciente de mvnw.cmd clean verify terminó correctamente:
+40 pruebas ejecutadas, 0 fallidas, 0 errores y 0 omitidas.
+
+La colección Postman fue ampliada con ocho solicitudes adicionales para
+Comidas y Servicios: actualización, solicitudes sin token y restricciones
+para el rol TURISTA. Estas ocho solicitudes están incorporadas en el archivo
+de colección; sus resultados HTTP deben registrarse después de ejecutarlas.
