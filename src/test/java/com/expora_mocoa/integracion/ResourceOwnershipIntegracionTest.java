@@ -96,6 +96,16 @@ class ResourceOwnershipIntegracionTest {
         Servicio service = saveService(place);
         Evento event = saveEvent(ownerA.user(), place);
 
+        mockMvc.perform(get("/api/categorias"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/eventos"))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/eventos")
+                        .header("Authorization", bearer(touristA.token()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("nombre", "Evento de turista"))))
+                .andExpect(status().isForbidden());
+
         mockMvc.perform(put("/api/lugares/{id}", place.getId())
                         .header("Authorization", bearer(ownerB.token()))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -213,6 +223,19 @@ class ResourceOwnershipIntegracionTest {
         mockMvc.perform(delete("/api/eventos/{id}", event.getId())
                         .header("Authorization", bearer(ownerB.token())))
                 .andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/eventos/{id}", event.getId())
+                        .header("Authorization", bearer(ownerA.token()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("nombre", "Evento actualizado por propietario"))))
+                .andExpect(status().isOk());
+        mockMvc.perform(put("/api/eventos/{id}", event.getId())
+                        .header("Authorization", bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("nombre", "Evento actualizado por admin"))))
+                .andExpect(status().isOk());
+        mockMvc.perform(delete("/api/eventos/{id}", event.getId())
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isNoContent());
     }
 
     @Test
@@ -223,6 +246,21 @@ class ResourceOwnershipIntegracionTest {
         Account touristB = register("TURISTA");
         Categoria category = saveCategory();
         String adminToken = adminToken();
+
+        mockMvc.perform(post("/api/categorias")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("nombre", "Categoría sin autenticación"))))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/categorias")
+                        .header("Authorization", bearer(touristA.token()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("nombre", "Categoría de turista"))))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/categorias")
+                        .header("Authorization", bearer(ownerA.token()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("nombre", "Categoría de propietario " + UUID.randomUUID()))))
+                .andExpect(status().isCreated());
 
         String placeJson = json(Map.of(
                 "nombre", "Lugar de prueba",
