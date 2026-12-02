@@ -1,5 +1,6 @@
 package com.expora_mocoa.controllers;
 
+import com.expora_mocoa.dto.ClimaResponse;
 import com.expora_mocoa.entities.LugarTuristico;
 import com.expora_mocoa.services.LugarTuristicoService;
 import jakarta.validation.Valid;
@@ -38,6 +39,11 @@ public class LugarTuristicoController {
         return service.findById(id);
     }
 
+    @GetMapping("/{id}/clima")
+    public ClimaResponse obtenerClima(@PathVariable Long id) {
+        return service.obtenerClima(id);
+    }
+
     @PostMapping
     public ResponseEntity<LugarTuristico> crear(@Valid @RequestBody LugarTuristico lugar,
             Authentication authentication) {
@@ -45,7 +51,7 @@ public class LugarTuristicoController {
     }
 
     @PutMapping("/{id}")
-    public LugarTuristico actualizar(@PathVariable Long id, @RequestBody LugarTuristico lugar,
+    public LugarTuristico actualizar(@PathVariable Long id, @Valid @RequestBody LugarTuristico lugar,
             Authentication authentication) {
         return service.update(id, lugar, authentication);
     }
