@@ -64,9 +64,7 @@ public class OrdenService {
             orden.setEstado(orden.getEstado().trim().toUpperCase());
         }
         // El total se calcula desde los items; al crear va en 0 y se recalcula al agregar items
-        if (orden.getTotal() == null) {
-            orden.setTotal(BigDecimal.ZERO);
-        }
+       orden.setTotal(BigDecimal.ZERO);
         // Evita persistir items anidados por aquí; usa ItemOrdenService para agregarlos
         orden.setItems(null);
         Orden guardada = repository.save(orden);
