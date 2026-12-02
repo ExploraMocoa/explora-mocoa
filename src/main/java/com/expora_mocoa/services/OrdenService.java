@@ -3,8 +3,9 @@ package com.expora_mocoa.services;
 import com.expora_mocoa.entities.Orden;
 import com.expora_mocoa.entities.Usuario;
 import com.expora_mocoa.repositories.OrdenRepository;
-import com.expora_mocoa.repositories.UsuarioRepository;
+import com.expora_mocoa.security.ResourceAuthorizationService;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
@@ -22,35 +23,36 @@ public class OrdenService {
             "PENDIENTE", "CONFIRMADA", "PREPARACION", "ENTREGADA", "CANCELADA"));
 
     private final OrdenRepository repository;
-    private final UsuarioRepository usuarioRepository;
+    private final ResourceAuthorizationService authorizationService;
 
-    public OrdenService(OrdenRepository repository, UsuarioRepository usuarioRepository) {
+    public OrdenService(OrdenRepository repository, ResourceAuthorizationService authorizationService) {
         this.repository = repository;
-        this.usuarioRepository = usuarioRepository;
+        this.authorizationService = authorizationService;
     }
 
     @Transactional(readOnly = true)
-    public List<Orden> findAll() {
-        return repository.findAll();
-    }
-
-    @Transactional(readOnly = true)
-    public Orden findById(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Orden no encontrada con id " + id));
-    }
-
-    @Transactional(readOnly = true)
-    public List<Orden> findByUsuario(Long usuarioId) {
-        return repository.findByUsuarioId(usuarioId);
-    }
-
-    public Orden create(Orden orden) {
-        if (orden.getUsuario() == null || orden.getUsuario().getId() == null) {
-            throw new IllegalArgumentException("El usuario es obligatorio");
+    public List<Orden> findAll(Authentication authentication, Long usuarioId) {
+        if (authorizationService.isAdmin(authentication)) {
+            return usuarioId == null ? repository.findAll() : repository.findByUsuarioId(usuarioId);
         }
-        Usuario usuario = usuarioRepository.findById(orden.getUsuario().getId())
-                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
+        Usuario currentUser = authorizationService.currentUser(authentication);
+        if (usuarioId != null && !usuarioId.equals(currentUser.getId())) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "No puedes consultar órdenes de otro usuario");
+        }
+        return repository.findByUsuarioId(currentUser.getId());
+    }
+
+    @Transactional(readOnly = true)
+    public Orden findById(Long id, Authentication authentication) {
+        Orden orden = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Orden no encontrada con id " + id));
+        authorizationService.requireOwnerOrAdmin(orden.getUsuario(), authentication);
+        return orden;
+    }
+
+    public Orden create(Orden orden, Authentication authentication) {
+        Usuario usuario = authorizationService.resolveUser(authentication, orden.getUsuario());
         orden.setUsuario(usuario);
         if (orden.getFecha() == null) {
             orden.setFecha(LocalDateTime.now());
@@ -72,16 +74,16 @@ public class OrdenService {
         return guardada;
     }
 
-    public Orden cambiarEstado(Long id, String nuevoEstado) {
-        Orden orden = findById(id);
+    public Orden cambiarEstado(Long id, String nuevoEstado, Authentication authentication) {
+        Orden orden = findById(id, authentication);
         validarEstado(nuevoEstado);
         orden.setEstado(nuevoEstado.trim().toUpperCase());
         return repository.save(orden);
     }
 
     /** Recalcula el total sumando cantidad * precio_unitario de sus items. */
-    public Orden recalcularTotal(Long ordenId) {
-        Orden orden = findById(ordenId);
+    public Orden recalcularTotal(Long ordenId, Authentication authentication) {
+        Orden orden = findById(ordenId, authentication);
         BigDecimal total = orden.getItems() == null ? BigDecimal.ZERO :
                 orden.getItems().stream()
                         .map(i -> i.getPrecioUnitario().multiply(BigDecimal.valueOf(i.getCantidad())))
@@ -90,8 +92,8 @@ public class OrdenService {
         return repository.save(orden);
     }
 
-    public void delete(Long id) {
-        Orden orden = findById(id);
+    public void delete(Long id, Authentication authentication) {
+        Orden orden = findById(id, authentication);
         // CASCADE: se borran sus items automáticamente
         repository.delete(orden);
     }

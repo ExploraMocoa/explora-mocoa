@@ -8,5 +8,6 @@ import java.util.List;
 @Repository
 public interface ItemOrdenRepository extends JpaRepository<ItemOrden, Long> {
     List<ItemOrden> findByOrdenId(Long ordenId);
+    List<ItemOrden> findByOrden_Usuario_Id(Long usuarioId);
     List<ItemOrden> findByComidaId(Long comidaId);
 }

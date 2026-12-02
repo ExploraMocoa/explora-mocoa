@@ -5,6 +5,7 @@ import com.expora_mocoa.services.ResenaService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -38,18 +39,18 @@ public class ResenaController {
     }
 
     @PostMapping
-    public ResponseEntity<Resena> crear(@Valid @RequestBody Resena resena) {
-        return new ResponseEntity<>(service.create(resena), HttpStatus.CREATED);
+    public ResponseEntity<Resena> crear(@Valid @RequestBody Resena resena, Authentication authentication) {
+        return new ResponseEntity<>(service.create(resena, authentication), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public Resena actualizar(@PathVariable Long id, @RequestBody Resena resena) {
-        return service.update(id, resena);
+    public Resena actualizar(@PathVariable Long id, @RequestBody Resena resena, Authentication authentication) {
+        return service.update(id, resena, authentication);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        service.delete(id);
+    public ResponseEntity<Void> eliminar(@PathVariable Long id, Authentication authentication) {
+        service.delete(id, authentication);
         return ResponseEntity.noContent().build();
     }
 }

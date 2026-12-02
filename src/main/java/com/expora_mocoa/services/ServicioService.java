@@ -4,7 +4,9 @@ import com.expora_mocoa.entities.LugarTuristico;
 import com.expora_mocoa.entities.Servicio;
 import com.expora_mocoa.repositories.LugarTuristicoRepository;
 import com.expora_mocoa.repositories.ServicioRepository;
+import com.expora_mocoa.security.ResourceAuthorizationService;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
@@ -16,10 +18,13 @@ public class ServicioService {
 
     private final ServicioRepository repository;
     private final LugarTuristicoRepository lugarRepository;
+    private final ResourceAuthorizationService authorizationService;
 
-    public ServicioService(ServicioRepository repository, LugarTuristicoRepository lugarRepository) {
+    public ServicioService(ServicioRepository repository, LugarTuristicoRepository lugarRepository,
+            ResourceAuthorizationService authorizationService) {
         this.repository = repository;
         this.lugarRepository = lugarRepository;
+        this.authorizationService = authorizationService;
     }
 
     @Transactional(readOnly = true)
@@ -38,7 +43,7 @@ public class ServicioService {
         return repository.findByLugarTuristicoId(lugarId);
     }
 
-    public Servicio create(Servicio servicio) {
+    public Servicio create(Servicio servicio, Authentication authentication) {
         if (servicio.getNombre() == null || servicio.getNombre().isBlank()) {
             throw new IllegalArgumentException("El nombre del servicio es obligatorio");
         }
@@ -50,6 +55,7 @@ public class ServicioService {
         }
         LugarTuristico lugar = lugarRepository.findById(servicio.getLugarTuristico().getId())
                 .orElseThrow(() -> new EntityNotFoundException("Lugar turístico no encontrado"));
+        authorizationService.requireOwnerOrAdmin(lugar.getUsuario(), authentication);
         servicio.setLugarTuristico(lugar);
         if (servicio.getPrecio() == null) {
             servicio.setPrecio(BigDecimal.ZERO);
@@ -57,8 +63,9 @@ public class ServicioService {
         return repository.save(servicio);
     }
 
-    public Servicio update(Long id, Servicio datos) {
+    public Servicio update(Long id, Servicio datos, Authentication authentication) {
         Servicio servicio = findById(id);
+        authorizationService.requireOwnerOrAdmin(servicio.getLugarTuristico().getUsuario(), authentication);
         if (datos.getNombre() != null && !datos.getNombre().isBlank()) {
             servicio.setNombre(datos.getNombre().trim());
         }
@@ -74,12 +81,15 @@ public class ServicioService {
         if (datos.getLugarTuristico() != null && datos.getLugarTuristico().getId() != null) {
             LugarTuristico lugar = lugarRepository.findById(datos.getLugarTuristico().getId())
                     .orElseThrow(() -> new EntityNotFoundException("Lugar turístico no encontrado"));
+            authorizationService.requireOwnerOrAdmin(lugar.getUsuario(), authentication);
             servicio.setLugarTuristico(lugar);
         }
         return repository.save(servicio);
     }
 
-    public void delete(Long id) {
-        repository.delete(findById(id));
+    public void delete(Long id, Authentication authentication) {
+        Servicio servicio = findById(id);
+        authorizationService.requireOwnerOrAdmin(servicio.getLugarTuristico().getUsuario(), authentication);
+        repository.delete(servicio);
     }
 }

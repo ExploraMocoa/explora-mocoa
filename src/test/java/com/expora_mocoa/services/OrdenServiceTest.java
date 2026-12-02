@@ -3,12 +3,13 @@ package com.expora_mocoa.services;
 import com.expora_mocoa.entities.Orden;
 import com.expora_mocoa.entities.Usuario;
 import com.expora_mocoa.repositories.OrdenRepository;
-import com.expora_mocoa.repositories.UsuarioRepository;
+import com.expora_mocoa.security.ResourceAuthorizationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.Authentication;
  
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -25,7 +26,7 @@ class OrdenServiceTest {
     private OrdenRepository ordenRepository;
  
     @Mock
-    private UsuarioRepository usuarioRepository;
+    private ResourceAuthorizationService authorizationService;
  
     @InjectMocks
     private OrdenService ordenService;
@@ -40,10 +41,11 @@ class OrdenServiceTest {
         orden.setTotal(null);
         orden.setUsuario(turista);
  
-        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(turista));
+        Authentication authentication = mock(Authentication.class);
+        when(authorizationService.resolveUser(authentication, turista)).thenReturn(turista);
         when(ordenRepository.save(any(Orden.class))).thenAnswer(inv -> inv.getArgument(0));
  
-        Orden guardada = ordenService.create(orden);
+        Orden guardada = ordenService.create(orden, authentication);
  
         assertEquals("PENDIENTE", guardada.getEstado());
         assertEquals(BigDecimal.ZERO, guardada.getTotal());

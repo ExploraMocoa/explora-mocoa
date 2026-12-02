@@ -34,10 +34,10 @@ public class DataInitializer implements CommandLineRunner {
     @Value("${admin.nombre:Administrador}")
     private String adminNombre;
 
-    @Value("${admin.correo:admin@expora.com}")
+    @Value("${admin.correo}")
     private String adminCorreo;
 
-    @Value("${admin.contrasena:admin123}")
+    @Value("${admin.contrasena}")
     private String adminContrasena;
 
     public DataInitializer(RolRepository rolRepository,

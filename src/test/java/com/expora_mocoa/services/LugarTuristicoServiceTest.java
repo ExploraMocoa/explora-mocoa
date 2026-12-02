@@ -5,12 +5,13 @@ import com.expora_mocoa.entities.LugarTuristico;
 import com.expora_mocoa.entities.Usuario;
 import com.expora_mocoa.repositories.CategoriaRepository;
 import com.expora_mocoa.repositories.LugarTuristicoRepository;
-import com.expora_mocoa.repositories.UsuarioRepository;
+import com.expora_mocoa.security.ResourceAuthorizationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.Authentication;
  
 import java.util.Optional;
  
@@ -29,7 +30,7 @@ class LugarTuristicoServiceTest {
     private CategoriaRepository categoriaRepository;
  
     @Mock
-    private UsuarioRepository usuarioRepository;
+    private ResourceAuthorizationService authorizationService;
  
     @InjectMocks
     private LugarTuristicoService lugarService;
@@ -48,10 +49,11 @@ class LugarTuristicoServiceTest {
         lugar.setUsuario(propietario);
  
         when(categoriaRepository.findById(1L)).thenReturn(Optional.of(categoria));
-        when(usuarioRepository.findById(2L)).thenReturn(Optional.of(propietario));
+        Authentication authentication = mock(Authentication.class);
+        when(authorizationService.resolveUser(authentication, propietario)).thenReturn(propietario);
         when(lugarRepository.save(any(LugarTuristico.class))).thenAnswer(inv -> inv.getArgument(0));
  
-        LugarTuristico guardado = lugarService.create(lugar);
+        LugarTuristico guardado = lugarService.create(lugar, authentication);
  
         assertEquals("Fin del Mundo", guardado.getNombre());
         assertEquals("Naturaleza", guardado.getCategoria().getNombre());

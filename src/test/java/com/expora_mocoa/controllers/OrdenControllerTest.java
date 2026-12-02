@@ -7,6 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.Authentication;
 
 import java.util.Map;
 
@@ -29,11 +30,12 @@ class OrdenControllerTest {
         Orden actualizada = new Orden();
         actualizada.setId(1L);
         actualizada.setEstado("CONFIRMADA");
-        when(ordenService.cambiarEstado(1L, "CONFIRMADA")).thenReturn(actualizada);
+        Authentication authentication = mock(Authentication.class);
+        when(ordenService.cambiarEstado(1L, "CONFIRMADA", authentication)).thenReturn(actualizada);
 
-        Orden resultado = ordenController.cambiarEstado(1L, Map.of("estado", "CONFIRMADA"));
+        Orden resultado = ordenController.cambiarEstado(1L, Map.of("estado", "CONFIRMADA"), authentication);
 
         assertEquals("CONFIRMADA", resultado.getEstado());
-        verify(ordenService).cambiarEstado(1L, "CONFIRMADA");
+        verify(ordenService).cambiarEstado(1L, "CONFIRMADA", authentication);
     }
 }

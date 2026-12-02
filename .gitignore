@@ -4,6 +4,17 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+*.local.properties
+
+# Local test output may contain request/response data
+PRUEBAS_POSTMAN.txt
+historial.txt
+salida_pruebas.txt
+
 ### STS ###
 .apt_generated
 .classpath

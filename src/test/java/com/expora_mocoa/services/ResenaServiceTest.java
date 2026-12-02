@@ -4,6 +4,7 @@ import com.expora_mocoa.entities.Resena;
 import com.expora_mocoa.repositories.LugarTuristicoRepository;
 import com.expora_mocoa.repositories.ResenaRepository;
 import com.expora_mocoa.repositories.UsuarioRepository;
+import com.expora_mocoa.security.ResourceAuthorizationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -26,6 +27,9 @@ class ResenaServiceTest {
  
     @Mock
     private LugarTuristicoRepository lugarRepository;
+
+    @Mock
+    private ResourceAuthorizationService authorizationService;
  
     @InjectMocks
     private ResenaService resenaService;
@@ -38,7 +42,7 @@ class ResenaServiceTest {
         resena.setComentario("Muy bonito");
  
         IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
-                () -> resenaService.create(resena));
+                () -> resenaService.create(resena, null));
  
         assertEquals("La calificación debe estar entre 1 y 5", error.getMessage());
         verify(resenaRepository, never()).save(any());

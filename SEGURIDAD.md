@@ -196,12 +196,12 @@ Flujo paso a paso:
    Si ya existe, solo imprime `">>> Usuario ADMIN ya existe..."`.
    Por eso es seguro reiniciar: **nunca crea duplicados**.
 
-Valores por defecto (cámbialos en `application.properties`):
+Configura el usuario inicial mediante `ADMIN_NAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` en el archivo local `.env`. No guardes contraseñas reales en esta documentación.
 
 ```properties
-admin.nombre=Administrador
-admin.correo=admin@expora.com
-admin.contrasena=admin123
+admin.nombre=${ADMIN_NAME:Administrador}
+admin.correo=${ADMIN_EMAIL}
+admin.contrasena=${ADMIN_PASSWORD}
 ```
 
 ---
@@ -238,17 +238,19 @@ respuestas genéricas o el HTML por defecto):
 - `AuthorizationDeniedException` / `AccessDeniedException` → **403**
   `{ "error": "Acceso denegado: no tienes el rol necesario" }`.
 
-### 4.4 `resources/application.properties` — clave JWT y admin
+### 4.4 Configuración de secretos de JWT y administrador
+
+Spring Boot importa el archivo local `.env` mediante `spring.config.import`; las claves privadas se mantienen fuera del repositorio. Usa `.env.example` como plantilla y completa los valores únicamente en `.env`.
 
 ```properties
-jwt.secret=ZXhwb3JhX21vY29hX3NlY3JldF9rZXlfbXlfXzMyX2J5dGVzXzEyMzQ1Ng==
+jwt.secret=${JWT_SECRET}
 jwt.expiration=86400000
-admin.nombre=Administrador
-admin.correo=admin@expora.com
-admin.contrasena=admin123
+admin.nombre=${ADMIN_NAME:Administrador}
+admin.correo=${ADMIN_EMAIL}
+admin.contrasena=${ADMIN_PASSWORD}
 ```
 
-- `jwt.secret`: clave **Base64** de ≥256 bits para firmar (HS256).
+- `JWT_SECRET`: clave **Base64** aleatoria de ≥256 bits para firmar (HS256); no reutilices una clave publicada.
   ⚠️ Cambia este valor en producción y no lo subas a repos públicos.
   Puedes generar una con: `openssl rand -base64 32`.
 - `jwt.expiration`: vida del token en ms (`86400000` = 24 h).

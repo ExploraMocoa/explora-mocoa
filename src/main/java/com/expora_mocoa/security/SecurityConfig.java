@@ -138,8 +138,10 @@ public class SecurityConfig {
                                 "/api/categorias/**",
                                 "/api/servicios/**").hasAnyRole("PROPIETARIO", "ADMIN")
 
-                        // Escribir reseñas: cualquier usuario autenticado (el GET ya es público arriba)
-                        .requestMatchers("/api/resenas/**").authenticated()
+                        // Escribir, editar y borrar reseñas: solo TURISTA o ADMIN (el GET ya es público arriba)
+                        .requestMatchers(HttpMethod.POST, "/api/resenas/**").hasAnyRole("TURISTA", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/resenas/**").hasAnyRole("TURISTA", "ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/resenas/**").hasAnyRole("TURISTA", "ADMIN")
 
                         // Órdenes y carrito: cualquier usuario autenticado
                         .requestMatchers("/api/ordenes/**", "/api/items-orden/**").authenticated()

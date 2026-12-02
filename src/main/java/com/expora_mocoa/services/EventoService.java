@@ -2,11 +2,11 @@ package com.expora_mocoa.services;
 
 import com.expora_mocoa.entities.Evento;
 import com.expora_mocoa.entities.LugarTuristico;
-import com.expora_mocoa.entities.Usuario;
 import com.expora_mocoa.repositories.EventoRepository;
 import com.expora_mocoa.repositories.LugarTuristicoRepository;
-import com.expora_mocoa.repositories.UsuarioRepository;
+import com.expora_mocoa.security.ResourceAuthorizationService;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -17,14 +17,14 @@ public class EventoService {
 
     private final EventoRepository repository;
     private final LugarTuristicoRepository lugarRepository;
-    private final UsuarioRepository usuarioRepository;
+    private final ResourceAuthorizationService authorizationService;
 
     public EventoService(EventoRepository repository,
             LugarTuristicoRepository lugarRepository,
-            UsuarioRepository usuarioRepository) {
+            ResourceAuthorizationService authorizationService) {
         this.repository = repository;
         this.lugarRepository = lugarRepository;
-        this.usuarioRepository = usuarioRepository;
+        this.authorizationService = authorizationService;
     }
 
     @Transactional(readOnly = true)
@@ -38,16 +38,11 @@ public class EventoService {
                 .orElseThrow(() -> new EntityNotFoundException("Evento no encontrado con id " + id));
     }
 
-    public Evento create(Evento evento) {
+    public Evento create(Evento evento, Authentication authentication) {
         if (evento.getNombre() == null || evento.getNombre().isBlank()) {
             throw new IllegalArgumentException("El nombre del evento es obligatorio");
         }
-        if (evento.getUsuario() == null || evento.getUsuario().getId() == null) {
-            throw new IllegalArgumentException("El usuario organizador es obligatorio");
-        }
-        Usuario usuario = usuarioRepository.findById(evento.getUsuario().getId())
-                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
-        evento.setUsuario(usuario);
+        evento.setUsuario(authorizationService.resolveUser(authentication, evento.getUsuario()));
         // El lugar es opcional (ON DELETE SET NULL)
         if (evento.getLugarTuristico() != null && evento.getLugarTuristico().getId() != null) {
             LugarTuristico lugar = lugarRepository.findById(evento.getLugarTuristico().getId())
@@ -59,8 +54,9 @@ public class EventoService {
         return repository.save(evento);
     }
 
-    public Evento update(Long id, Evento datos) {
+    public Evento update(Long id, Evento datos, Authentication authentication) {
         Evento evento = findById(id);
+        authorizationService.requireOwnerUpdate(evento.getUsuario(), datos.getUsuario(), authentication);
         if (datos.getNombre() != null && !datos.getNombre().isBlank()) {
             evento.setNombre(datos.getNombre().trim());
         }
@@ -83,14 +79,16 @@ public class EventoService {
             }
         }
         if (datos.getUsuario() != null && datos.getUsuario().getId() != null) {
-            Usuario usuario = usuarioRepository.findById(datos.getUsuario().getId())
-                    .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
-            evento.setUsuario(usuario);
+            if (authorizationService.isAdmin(authentication)) {
+                evento.setUsuario(authorizationService.resolveUser(authentication, datos.getUsuario()));
+            }
         }
         return repository.save(evento);
     }
 
-    public void delete(Long id) {
-        repository.delete(findById(id));
+    public void delete(Long id, Authentication authentication) {
+        Evento evento = findById(id);
+        authorizationService.requireOwnerOrAdmin(evento.getUsuario(), authentication);
+        repository.delete(evento);
     }
 }

@@ -4,6 +4,7 @@ import com.expora_mocoa.entities.LugarTuristico;
 import com.expora_mocoa.entities.Servicio;
 import com.expora_mocoa.repositories.LugarTuristicoRepository;
 import com.expora_mocoa.repositories.ServicioRepository;
+import com.expora_mocoa.security.ResourceAuthorizationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -25,6 +26,9 @@ class ServicioServiceTest {
     @Mock
     private LugarTuristicoRepository lugarTuristicoRepository;
 
+    @Mock
+    private ResourceAuthorizationService authorizationService;
+
     @InjectMocks
     private ServicioService servicioService;
 
@@ -41,7 +45,7 @@ class ServicioServiceTest {
 
         IllegalArgumentException error = assertThrows(
                 IllegalArgumentException.class,
-                () -> servicioService.create(servicio)
+                () -> servicioService.create(servicio, null)
         );
 
         assertEquals(

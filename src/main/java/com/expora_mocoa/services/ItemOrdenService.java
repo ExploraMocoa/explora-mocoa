@@ -6,7 +6,9 @@ import com.expora_mocoa.entities.Orden;
 import com.expora_mocoa.repositories.ComidaRepository;
 import com.expora_mocoa.repositories.ItemOrdenRepository;
 import com.expora_mocoa.repositories.OrdenRepository;
+import com.expora_mocoa.security.ResourceAuthorizationService;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
@@ -20,34 +22,44 @@ public class ItemOrdenService {
     private final OrdenRepository ordenRepository;
     private final ComidaRepository comidaRepository;
     private final OrdenService ordenService;
+    private final ResourceAuthorizationService authorizationService;
 
     public ItemOrdenService(ItemOrdenRepository repository,
                             OrdenRepository ordenRepository,
                             ComidaRepository comidaRepository,
-                            OrdenService ordenService) {
+                            OrdenService ordenService,
+                            ResourceAuthorizationService authorizationService) {
         this.repository = repository;
         this.ordenRepository = ordenRepository;
         this.comidaRepository = comidaRepository;
         this.ordenService = ordenService;
+        this.authorizationService = authorizationService;
     }
 
     @Transactional(readOnly = true)
-    public List<ItemOrden> findAll() {
-        return repository.findAll();
+    public List<ItemOrden> findAll(Authentication authentication) {
+        if (authorizationService.isAdmin(authentication)) {
+            return repository.findAll();
+        }
+        Long userId = authorizationService.currentUser(authentication).getId();
+        return repository.findByOrden_Usuario_Id(userId);
     }
 
     @Transactional(readOnly = true)
-    public ItemOrden findById(Long id) {
-        return repository.findById(id)
+    public ItemOrden findById(Long id, Authentication authentication) {
+        ItemOrden item = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Item no encontrado con id " + id));
+        authorizationService.requireOwnerOrAdmin(item.getOrden().getUsuario(), authentication);
+        return item;
     }
 
     @Transactional(readOnly = true)
-    public List<ItemOrden> findByOrden(Long ordenId) {
+    public List<ItemOrden> findByOrden(Long ordenId, Authentication authentication) {
+        ordenService.findById(ordenId, authentication);
         return repository.findByOrdenId(ordenId);
     }
 
-    public ItemOrden create(ItemOrden item) {
+    public ItemOrden create(ItemOrden item, Authentication authentication) {
         if (item.getOrden() == null || item.getOrden().getId() == null) {
             throw new IllegalArgumentException("La orden es obligatoria");
         }
@@ -56,6 +68,7 @@ public class ItemOrdenService {
         }
         Orden orden = ordenRepository.findById(item.getOrden().getId())
                 .orElseThrow(() -> new EntityNotFoundException("Orden no encontrada"));
+        authorizationService.requireOwnerOrAdmin(orden.getUsuario(), authentication);
         Comida comida = comidaRepository.findById(item.getComida().getId())
                 .orElseThrow(() -> new EntityNotFoundException("Comida no encontrada"));
 
@@ -73,12 +86,12 @@ public class ItemOrdenService {
         item.setComida(comida);
         ItemOrden guardado = repository.save(item);
         // Mantiene el total de la orden siempre actualizado
-        ordenService.recalcularTotal(orden.getId());
+        ordenService.recalcularTotal(orden.getId(), authentication);
         return guardado;
     }
 
-    public ItemOrden update(Long id, ItemOrden datos) {
-        ItemOrden item = findById(id);
+    public ItemOrden update(Long id, ItemOrden datos, Authentication authentication) {
+        ItemOrden item = findById(id, authentication);
         if (datos.getCantidad() != null) {
             if (datos.getCantidad() < 1) {
                 throw new IllegalArgumentException("La cantidad mínima es 1");
@@ -97,14 +110,14 @@ public class ItemOrdenService {
             item.setComida(comida);
         }
         ItemOrden guardado = repository.save(item);
-        ordenService.recalcularTotal(item.getOrden().getId());
+        ordenService.recalcularTotal(item.getOrden().getId(), authentication);
         return guardado;
     }
 
-    public void delete(Long id) {
-        ItemOrden item = findById(id);
+    public void delete(Long id, Authentication authentication) {
+        ItemOrden item = findById(id, authentication);
         Long ordenId = item.getOrden().getId();
         repository.delete(item);
-        ordenService.recalcularTotal(ordenId);
+        ordenService.recalcularTotal(ordenId, authentication);
     }
 }

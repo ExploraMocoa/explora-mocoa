@@ -12,12 +12,13 @@ import org.mockito.Mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.Authentication;
 
 import com.expora_mocoa.entities.Evento;
 import com.expora_mocoa.entities.Usuario;
 import com.expora_mocoa.repositories.EventoRepository;
 import com.expora_mocoa.repositories.LugarTuristicoRepository;
-import com.expora_mocoa.repositories.UsuarioRepository;
+import com.expora_mocoa.security.ResourceAuthorizationService;
  
 // Prueba unitaria de EventoService (capa Service). Autor: Eduin
 @ExtendWith(MockitoExtension.class)
@@ -30,7 +31,7 @@ class EventoServiceTest {
     private LugarTuristicoRepository lugarRepository;
  
     @Mock
-    private UsuarioRepository usuarioRepository;
+    private ResourceAuthorizationService authorizationService;
  
     @InjectMocks
     private EventoService eventoService;
@@ -48,10 +49,11 @@ class EventoServiceTest {
         soloId.setId(1L);
         evento.setUsuario(soloId);
  
-        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(organizador));
+        Authentication authentication = org.mockito.Mockito.mock(Authentication.class);
+        when(authorizationService.resolveUser(authentication, soloId)).thenReturn(organizador);
         when(eventoRepository.save(any(Evento.class))).thenAnswer(inv -> inv.getArgument(0));
  
-        Evento guardado = eventoService.create(evento);
+        Evento guardado = eventoService.create(evento, authentication);
  
         assertEquals("Organizador", guardado.getUsuario().getNombre());
         assertNull(guardado.getLugarTuristico());

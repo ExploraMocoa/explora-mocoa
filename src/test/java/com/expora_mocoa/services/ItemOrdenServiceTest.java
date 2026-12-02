@@ -6,11 +6,13 @@ import com.expora_mocoa.entities.Orden;
 import com.expora_mocoa.repositories.ComidaRepository;
 import com.expora_mocoa.repositories.ItemOrdenRepository;
 import com.expora_mocoa.repositories.OrdenRepository;
+import com.expora_mocoa.security.ResourceAuthorizationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.Authentication;
 
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -35,6 +37,9 @@ class ItemOrdenServiceTest {
     @Mock
     private OrdenService ordenService;
 
+    @Mock
+    private ResourceAuthorizationService authorizationService;
+
     @InjectMocks
     private ItemOrdenService itemOrdenService;
 
@@ -56,9 +61,10 @@ class ItemOrdenServiceTest {
         when(comidaRepository.findById(5L)).thenReturn(Optional.of(comida));
         when(itemRepository.save(any(ItemOrden.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        ItemOrden guardado = itemOrdenService.create(item);
+        Authentication authentication = mock(Authentication.class);
+        ItemOrden guardado = itemOrdenService.create(item, authentication);
 
         assertEquals(new BigDecimal("12000"), guardado.getPrecioUnitario());
-        verify(ordenService).recalcularTotal(1L);
+        verify(ordenService).recalcularTotal(1L, authentication);
     }
 }

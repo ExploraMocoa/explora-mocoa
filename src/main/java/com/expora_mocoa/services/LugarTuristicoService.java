@@ -2,11 +2,11 @@ package com.expora_mocoa.services;
 
 import com.expora_mocoa.entities.Categoria;
 import com.expora_mocoa.entities.LugarTuristico;
-import com.expora_mocoa.entities.Usuario;
 import com.expora_mocoa.repositories.CategoriaRepository;
 import com.expora_mocoa.repositories.LugarTuristicoRepository;
-import com.expora_mocoa.repositories.UsuarioRepository;
+import com.expora_mocoa.security.ResourceAuthorizationService;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -17,14 +17,14 @@ public class LugarTuristicoService {
 
     private final LugarTuristicoRepository repository;
     private final CategoriaRepository categoriaRepository;
-    private final UsuarioRepository usuarioRepository;
+    private final ResourceAuthorizationService authorizationService;
 
     public LugarTuristicoService(LugarTuristicoRepository repository,
             CategoriaRepository categoriaRepository,
-            UsuarioRepository usuarioRepository) {
+            ResourceAuthorizationService authorizationService) {
         this.repository = repository;
         this.categoriaRepository = categoriaRepository;
-        this.usuarioRepository = usuarioRepository;
+        this.authorizationService = authorizationService;
     }
 
     @Transactional(readOnly = true)
@@ -48,27 +48,23 @@ public class LugarTuristicoService {
         return repository.findByUsuarioId(usuarioId);
     }
 
-    public LugarTuristico create(LugarTuristico lugar) {
+    public LugarTuristico create(LugarTuristico lugar, Authentication authentication) {
         if (lugar.getNombre() == null || lugar.getNombre().isBlank()) {
             throw new IllegalArgumentException("El nombre del lugar es obligatorio");
         }
         if (lugar.getCategoria() == null || lugar.getCategoria().getId() == null) {
             throw new IllegalArgumentException("La categoría es obligatoria");
         }
-        if (lugar.getUsuario() == null || lugar.getUsuario().getId() == null) {
-            throw new IllegalArgumentException("El usuario responsable es obligatorio");
-        }
         Categoria categoria = categoriaRepository.findById(lugar.getCategoria().getId())
                 .orElseThrow(() -> new EntityNotFoundException("Categoría no encontrada"));
-        Usuario usuario = usuarioRepository.findById(lugar.getUsuario().getId())
-                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
         lugar.setCategoria(categoria);
-        lugar.setUsuario(usuario);
+        lugar.setUsuario(authorizationService.resolveUser(authentication, lugar.getUsuario()));
         return repository.save(lugar);
     }
 
-    public LugarTuristico update(Long id, LugarTuristico datos) {
+    public LugarTuristico update(Long id, LugarTuristico datos, Authentication authentication) {
         LugarTuristico lugar = findById(id);
+        authorizationService.requireOwnerUpdate(lugar.getUsuario(), datos.getUsuario(), authentication);
         if (datos.getNombre() != null && !datos.getNombre().isBlank()) {
             lugar.setNombre(datos.getNombre().trim());
         }
@@ -87,15 +83,16 @@ public class LugarTuristicoService {
             lugar.setCategoria(categoria);
         }
         if (datos.getUsuario() != null && datos.getUsuario().getId() != null) {
-            Usuario usuario = usuarioRepository.findById(datos.getUsuario().getId())
-                    .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
-            lugar.setUsuario(usuario);
+            if (authorizationService.isAdmin(authentication)) {
+                lugar.setUsuario(authorizationService.resolveUser(authentication, datos.getUsuario()));
+            }
         }
         return repository.save(lugar);
     }
 
-    public void delete(Long id) {
+    public void delete(Long id, Authentication authentication) {
         LugarTuristico lugar = findById(id);
+        authorizationService.requireOwnerOrAdmin(lugar.getUsuario(), authentication);
         // CASCADE: se borran servicios y reseñas. Eventos quedan con lugar NULL (SET NULL).
         repository.delete(lugar);
     }

@@ -5,6 +5,7 @@ import com.expora_mocoa.services.ServicioService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -33,18 +34,19 @@ public class ServicioController {
     }
 
     @PostMapping
-    public ResponseEntity<Servicio> crear(@Valid @RequestBody Servicio servicio) {
-        return new ResponseEntity<>(service.create(servicio), HttpStatus.CREATED);
+    public ResponseEntity<Servicio> crear(@Valid @RequestBody Servicio servicio, Authentication authentication) {
+        return new ResponseEntity<>(service.create(servicio, authentication), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public Servicio actualizar(@PathVariable Long id, @RequestBody Servicio servicio) {
-        return service.update(id, servicio);
+    public Servicio actualizar(@PathVariable Long id, @RequestBody Servicio servicio,
+            Authentication authentication) {
+        return service.update(id, servicio, authentication);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        service.delete(id);
+    public ResponseEntity<Void> eliminar(@PathVariable Long id, Authentication authentication) {
+        service.delete(id, authentication);
         return ResponseEntity.noContent().build();
     }
 }

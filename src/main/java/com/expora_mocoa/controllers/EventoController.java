@@ -5,6 +5,7 @@ import com.expora_mocoa.services.EventoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -30,18 +31,18 @@ public class EventoController {
     }
 
     @PostMapping
-    public ResponseEntity<Evento> crear(@Valid @RequestBody Evento evento) {
-        return new ResponseEntity<>(service.create(evento), HttpStatus.CREATED);
+    public ResponseEntity<Evento> crear(@Valid @RequestBody Evento evento, Authentication authentication) {
+        return new ResponseEntity<>(service.create(evento, authentication), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public Evento actualizar(@PathVariable Long id, @RequestBody Evento evento) {
-        return service.update(id, evento);
+    public Evento actualizar(@PathVariable Long id, @RequestBody Evento evento, Authentication authentication) {
+        return service.update(id, evento, authentication);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        service.delete(id);
+    public ResponseEntity<Void> eliminar(@PathVariable Long id, Authentication authentication) {
+        service.delete(id, authentication);
         return ResponseEntity.noContent().build();
     }
 }
