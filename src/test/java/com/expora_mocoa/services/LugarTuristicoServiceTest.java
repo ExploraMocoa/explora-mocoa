@@ -32,6 +32,9 @@ class LugarTuristicoServiceTest {
     @Mock
     private ResourceAuthorizationService authorizationService;
  
+    @Mock
+    private ClimaService climaService;
+
     @InjectMocks
     private LugarTuristicoService lugarService;
  
@@ -47,6 +50,8 @@ class LugarTuristicoServiceTest {
         lugar.setNombre("Fin del Mundo");
         lugar.setCategoria(categoria);
         lugar.setUsuario(propietario);
+        lugar.setLatitud(4.55);
+        lugar.setLongitud(-75.88);
  
         when(categoriaRepository.findById(1L)).thenReturn(Optional.of(categoria));
         Authentication authentication = mock(Authentication.class);
@@ -57,6 +62,8 @@ class LugarTuristicoServiceTest {
  
         assertEquals("Fin del Mundo", guardado.getNombre());
         assertEquals("Naturaleza", guardado.getCategoria().getNombre());
+        assertEquals(4.55, guardado.getLatitud());
+        assertEquals(-75.88, guardado.getLongitud());
         verify(lugarRepository).save(lugar);
     }
 }

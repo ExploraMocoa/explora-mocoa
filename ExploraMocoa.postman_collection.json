@@ -156,7 +156,7 @@
       "item": [
         {
           "name": "Crear lugar con categoría existente",
-          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/lugares", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{ownerToken}}", "type": "string"}]}, "body": {"mode": "raw", "raw": "{\"nombre\":\"{{demoSuffix}} lugar\",\"descripcion\":\"Prueba Postman\",\"ubicacion\":\"Mocoa\",\"categoria\":{\"id\":{{categoryId}}},\"usuario\":{\"id\":{{ownerId}}}}", "options": {"raw": {"language": "json"}}}},
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/lugares", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{ownerToken}}", "type": "string"}]}, "body": {"mode": "raw", "raw": "{\"nombre\":\"{{demoSuffix}} lugar\",\"descripcion\":\"Prueba Postman\",\"ubicacion\":\"Mocoa\",\"latitud\":4.55,\"longitud\":-75.88,\"categoria\":{\"id\":{{categoryId}}},\"usuario\":{\"id\":{{ownerId}}}}", "options": {"raw": {"language": "json"}}}},
           "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Lugar creado responde 201', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('placeId', pm.response.json().id);"]}}]
         },
         {

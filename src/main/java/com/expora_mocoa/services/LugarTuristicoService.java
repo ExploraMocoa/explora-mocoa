@@ -1,5 +1,6 @@
 package com.expora_mocoa.services;
 
+import com.expora_mocoa.dto.ClimaResponse;
 import com.expora_mocoa.entities.Categoria;
 import com.expora_mocoa.entities.LugarTuristico;
 import com.expora_mocoa.repositories.CategoriaRepository;
@@ -18,13 +19,16 @@ public class LugarTuristicoService {
     private final LugarTuristicoRepository repository;
     private final CategoriaRepository categoriaRepository;
     private final ResourceAuthorizationService authorizationService;
+    private final ClimaService climaService;
 
     public LugarTuristicoService(LugarTuristicoRepository repository,
             CategoriaRepository categoriaRepository,
-            ResourceAuthorizationService authorizationService) {
+            ResourceAuthorizationService authorizationService,
+            ClimaService climaService) {
         this.repository = repository;
         this.categoriaRepository = categoriaRepository;
         this.authorizationService = authorizationService;
+        this.climaService = climaService;
     }
 
     @Transactional(readOnly = true)
@@ -48,7 +52,15 @@ public class LugarTuristicoService {
         return repository.findByUsuarioId(usuarioId);
     }
 
+    @Transactional(readOnly = true)
+    public ClimaResponse obtenerClima(Long id) {
+        LugarTuristico lugar = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Lugar turístico no encontrado con id " + id));
+        return climaService.obtenerClimaPorLugar(lugar);
+    }
+
     public LugarTuristico create(LugarTuristico lugar, Authentication authentication) {
+        ClimaService.validarCoordenadas(lugar.getLatitud(), lugar.getLongitud());
         if (lugar.getNombre() == null || lugar.getNombre().isBlank()) {
             throw new IllegalArgumentException("El nombre del lugar es obligatorio");
         }
@@ -65,6 +77,7 @@ public class LugarTuristicoService {
     public LugarTuristico update(Long id, LugarTuristico datos, Authentication authentication) {
         LugarTuristico lugar = findById(id);
         authorizationService.requireOwnerUpdate(lugar.getUsuario(), datos.getUsuario(), authentication);
+        ClimaService.validarCoordenadas(datos.getLatitud(), datos.getLongitud());
         if (datos.getNombre() != null && !datos.getNombre().isBlank()) {
             lugar.setNombre(datos.getNombre().trim());
         }
@@ -73,6 +86,12 @@ public class LugarTuristicoService {
         }
         if (datos.getUbicacion() != null) {
             lugar.setUbicacion(datos.getUbicacion());
+        }
+        if (datos.getLatitud() != null) {
+            lugar.setLatitud(datos.getLatitud());
+        }
+        if (datos.getLongitud() != null) {
+            lugar.setLongitud(datos.getLongitud());
         }
         if (datos.getImagenUrl() != null) {
             lugar.setImagenUrl(datos.getImagenUrl());

@@ -104,12 +104,18 @@ class ResourceOwnershipIntegracionTest {
         mockMvc.perform(put("/api/lugares/{id}", place.getId())
                         .header("Authorization", bearer(ownerA.token()))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json(Map.of("nombre", "Lugar del propietario A"))))
+                        .content(json(Map.of(
+                                "nombre", "Lugar del propietario A",
+                                "latitud", place.getLatitud(),
+                                "longitud", place.getLongitud()))))
                 .andExpect(status().isOk());
         mockMvc.perform(put("/api/lugares/{id}", place.getId())
                         .header("Authorization", bearer(adminToken))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json(Map.of("nombre", "Lugar actualizado por admin"))))
+                        .content(json(Map.of(
+                                "nombre", "Lugar actualizado por admin",
+                                "latitud", place.getLatitud(),
+                                "longitud", place.getLongitud()))))
                 .andExpect(status().isOk());
         mockMvc.perform(delete("/api/lugares/{id}", place.getId())
                         .header("Authorization", bearer(ownerB.token())))
@@ -227,6 +233,8 @@ class ResourceOwnershipIntegracionTest {
         String placeJson = json(Map.of(
                 "nombre", "Lugar de prueba",
                 "categoria", Map.of("id", category.getId()),
+                "latitud", 4.55,
+                "longitud", -75.88,
                 "usuario", Map.of("id", ownerB.user().getId())));
         String placeResponse = mockMvc.perform(post("/api/lugares")
                         .header("Authorization", bearer(ownerA.token()))
@@ -343,6 +351,8 @@ class ResourceOwnershipIntegracionTest {
         place.setNombre("Owned place " + UUID.randomUUID());
         place.setCategoria(saveCategory());
         place.setUsuario(owner);
+        place.setLatitud(4.55);
+        place.setLongitud(-75.88);
         return lugarRepository.save(place);
     }
 
