@@ -1,267 +1,1675 @@
 {
-  "info": {
-    "_postman_id": "71d0d5f0-b602-4c62-9c2c-bc1699eab906",
-    "name": "Explora Mocoa - API verificada",
-    "description": "Peticiones HTTP verificadas contra el código actualizado en http://localhost:8081 (55/55 comprobaciones aprobadas). Rellena credenciales localmente. Los JWT se guardan en variables de colección y no están incluidos. Las regresiones de propiedad esperan 403 para usuarios ajenos.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "item": [
-    {
-      "name": "Autenticación",
-      "item": [
-        {
-          "name": "Login ADMIN",
-          "request": {
-            "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": "{{baseUrl}}/api/auth/login",
-            "body": {"mode": "raw", "raw": "{\"correo\":\"{{adminEmail}}\",\"contrasena\":\"{{adminPassword}}\"}", "options": {"raw": {"language": "json"}}}
-          },
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Login ADMIN responde 200', function () { pm.response.to.have.status(200); });", "if (pm.response.code === 200) { pm.collectionVariables.set('adminToken', pm.response.json().token); }"]}}]
-        },
-        {
-          "name": "Registrar TURISTA A",
-          "request": {
-            "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": "{{baseUrl}}/api/auth/register",
-            "body": {"mode": "raw", "raw": "{\"nombre\":\"{{touristName}}\",\"correo\":\"{{touristEmail}}\",\"contrasena\":\"{{touristPassword}}\",\"rol\":\"TURISTA\"}", "options": {"raw": {"language": "json"}}}
-          },
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Registro TURISTA responde 201', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) { pm.collectionVariables.set('touristToken', pm.response.json().token); }"]}}]
-        },
-        {
-          "name": "Registrar TURISTA B (prueba de propiedad)",
-          "request": {
-            "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": "{{baseUrl}}/api/auth/register",
-            "body": {"mode": "raw", "raw": "{\"nombre\":\"{{tourist2Name}}\",\"correo\":\"{{tourist2Email}}\",\"contrasena\":\"{{tourist2Password}}\",\"rol\":\"TURISTA\"}", "options": {"raw": {"language": "json"}}}
-          },
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Registro TURISTA B responde 201', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) { pm.collectionVariables.set('tourist2Token', pm.response.json().token); }"]}}]
-        },
-        {
-          "name": "Registrar PROPIETARIO A",
-          "request": {
-            "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": "{{baseUrl}}/api/auth/register",
-            "body": {"mode": "raw", "raw": "{\"nombre\":\"{{ownerName}}\",\"correo\":\"{{ownerEmail}}\",\"contrasena\":\"{{ownerPassword}}\",\"rol\":\"PROPIETARIO\"}", "options": {"raw": {"language": "json"}}}
-          },
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Registro PROPIETARIO responde 201', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) { pm.collectionVariables.set('ownerToken', pm.response.json().token); }"]}}]
-        },
-        {
-          "name": "Registrar PROPIETARIO B (prueba de propiedad)",
-          "request": {
-            "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": "{{baseUrl}}/api/auth/register",
-            "body": {"mode": "raw", "raw": "{\"nombre\":\"{{owner2Name}}\",\"correo\":\"{{owner2Email}}\",\"contrasena\":\"{{owner2Password}}\",\"rol\":\"PROPIETARIO\"}", "options": {"raw": {"language": "json"}}}
-          },
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Registro PROPIETARIO B responde 201', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) { pm.collectionVariables.set('owner2Token', pm.response.json().token); }"]}}]
-        },
-        {
-          "name": "Login inválido",
-          "request": {
-            "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": "{{baseUrl}}/api/auth/login",
-            "body": {"mode": "raw", "raw": "{\"correo\":\"{{adminEmail}}\",\"contrasena\":\"{{invalidPassword}}\"}", "options": {"raw": {"language": "json"}}}
-          },
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Credenciales incorrectas responden 401', function () { pm.response.to.have.status(401); });"]}}]
-        },
-        {
-          "name": "Intentar auto-registro ADMIN",
-          "request": {
-            "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": "{{baseUrl}}/api/auth/register",
-            "body": {"mode": "raw", "raw": "{\"nombre\":\"No permitido\",\"correo\":\"{{unusedEmail}}\",\"contrasena\":\"{{unusedPassword}}\",\"rol\":\"ADMIN\"}", "options": {"raw": {"language": "json"}}}
-          },
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Auto-registro ADMIN responde 400', function () { pm.response.to.have.status(400); });"]}}]
-        }
-      ]
-    },
-    {
-      "name": "Roles y catálogos",
-      "item": [
-        {
-          "name": "Listar categorías públicas (guarda categoryId)",
-          "request": {"method": "GET", "url": "{{baseUrl}}/api/categorias"},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Categorías públicas responden 200', function () { pm.response.to.have.status(200); });", "const rows = pm.response.json(); if (rows.length) pm.collectionVariables.set('categoryId', rows[0].id);"]}}]
-        },
-        {
-          "name": "ADMIN listar usuarios (guarda IDs por correo)",
-          "request": {"method": "GET", "url": "{{baseUrl}}/api/usuarios", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{adminToken}}", "type": "string"}]}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('ADMIN lista usuarios con 200', function () { pm.response.to.have.status(200); });", "const rows = pm.response.json();", "const owner = rows.find(x => x.correo === pm.collectionVariables.get('ownerEmail'));", "const tourist = rows.find(x => x.correo === pm.collectionVariables.get('touristEmail'));", "if (owner) pm.collectionVariables.set('ownerId', owner.id);", "if (tourist) pm.collectionVariables.set('touristId', tourist.id);"]}}]
-        },
-        {
-          "name": "TURISTA no puede listar usuarios",
-          "request": {"method": "GET", "url": "{{baseUrl}}/api/usuarios", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{touristToken}}", "type": "string"}]}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Permiso denegado responde 403', function () { pm.response.to.have.status(403); });"]}}]
-        },
-        {
-          "name": "Usuarios sin token",
-          "request": {"method": "GET", "url": "{{baseUrl}}/api/usuarios", "auth": {"type": "noauth"}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Falta de autenticación responde 401', function () { pm.response.to.have.status(401); });"]}}]
-        },
-        {
-          "name": "TURISTA no puede crear categoría",
-          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/categorias", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{touristToken}}", "type": "string"}]}, "body": {"mode": "raw", "raw": "{\"nombre\":\"No permitido\"}", "options": {"raw": {"language": "json"}}}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('TURISTA recibe 403', function () { pm.response.to.have.status(403); });"]}}]
-        },
-        {
-          "name": "GET públicos de los módulos de catálogo",
-          "request": {"method": "GET", "url": "{{baseUrl}}/api/{{catalogPath}}"},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Lectura del catálogo responde 200', function () { pm.response.to.have.status(200); });"]}}]
-        },
-        {
-          "name": "Listar lugares turísticos públicos",
-          "request": {"method": "GET", "url": "{{baseUrl}}/api/lugares"},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Lugares responden 200', function () { pm.response.to.have.status(200); });"]}}]
-        },
-        {
-          "name": "Listar comidas públicas",
-          "request": {"method": "GET", "url": "{{baseUrl}}/api/comidas"},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Comidas responden 200', function () { pm.response.to.have.status(200); });"]}}]
-        },
-        {
-          "name": "Listar servicios públicos",
-          "request": {"method": "GET", "url": "{{baseUrl}}/api/servicios"},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Servicios responden 200', function () { pm.response.to.have.status(200); });"]}}]
-        },
-        {
-          "name": "Listar eventos públicos",
-          "request": {"method": "GET", "url": "{{baseUrl}}/api/eventos"},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Eventos responden 200', function () { pm.response.to.have.status(200); });"]}}]
-        },
-        {
-          "name": "Listar reseñas públicas",
-          "request": {"method": "GET", "url": "{{baseUrl}}/api/resenas"},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Reseñas responden 200', function () { pm.response.to.have.status(200); });"]}}]
-        },
-        {
-          "name": "Listar órdenes autenticado",
-          "request": {"method": "GET", "url": "{{baseUrl}}/api/ordenes", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{touristToken}}", "type": "string"}]}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Órdenes responden 200', function () { pm.response.to.have.status(200); });"]}}]
-        },
-        {
-          "name": "Listar ítems autenticado",
-          "request": {"method": "GET", "url": "{{baseUrl}}/api/items-orden", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{touristToken}}", "type": "string"}]}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Ítems responden 200', function () { pm.response.to.have.status(200); });"]}}]
-        }
-      ]
-    },
-    {
-      "name": "CRUD y validaciones",
-      "item": [
-        {
-          "name": "Crear lugar con categoría existente",
-          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/lugares", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{ownerToken}}", "type": "string"}]}, "body": {"mode": "raw", "raw": "{\"nombre\":\"{{demoSuffix}} lugar\",\"descripcion\":\"Prueba Postman\",\"ubicacion\":\"Mocoa\",\"latitud\":4.55,\"longitud\":-75.88,\"categoria\":{\"id\":{{categoryId}}},\"usuario\":{\"id\":{{ownerId}}}}", "options": {"raw": {"language": "json"}}}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Lugar creado responde 201', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('placeId', pm.response.json().id);"]}}]
-        },
-        {
-          "name": "Crear comida",
-          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/comidas", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{ownerToken}}", "type": "string"}]}, "body": {"mode": "raw", "raw": "{\"nombre\":\"{{demoSuffix}} comida\",\"descripcion\":\"Prueba Postman\",\"tipo\":\"Local\",\"precio\":12500}", "options": {"raw": {"language": "json"}}}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Comida creada responde 201', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('foodId', pm.response.json().id);"]}}]
-        },
-        {
-          "name": "Crear servicio para el lugar",
-          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/servicios", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{ownerToken}}", "type": "string"}]}, "body": {"mode": "raw", "raw": "{\"nombre\":\"{{demoSuffix}} servicio\",\"descripcion\":\"Prueba Postman\",\"precio\":10000,\"lugarTuristico\":{\"id\":{{placeId}}}}", "options": {"raw": {"language": "json"}}}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Servicio creado responde 201', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('serviceId', pm.response.json().id);"]}}]
-        },
-        {
-          "name": "Crear evento",
-          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/eventos", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{ownerToken}}", "type": "string"}]}, "body": {"mode": "raw", "raw": "{\"nombre\":\"{{demoSuffix}} evento\",\"descripcion\":\"Prueba Postman\",\"fecha\":\"2027-01-15T10:00:00\",\"categoria\":\"Cultural\",\"lugarTuristico\":{\"id\":{{placeId}}},\"usuario\":{\"id\":{{ownerId}}}}", "options": {"raw": {"language": "json"}}}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Evento creado responde 201', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('eventId', pm.response.json().id);"]}}]
-        },
-        {
-          "name": "Crear reseña",
-          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/resenas", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{touristToken}}", "type": "string"}]}, "body": {"mode": "raw", "raw": "{\"calificacion\":5,\"comentario\":\"Prueba Postman\",\"usuario\":{\"id\":{{touristId}}},\"lugarTuristico\":{\"id\":{{placeId}}}}", "options": {"raw": {"language": "json"}}}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Reseña creada responde 201', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('reviewId', pm.response.json().id);"]}}]
-        },
-        {
-          "name": "Crear orden",
-          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/ordenes", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{touristToken}}", "type": "string"}]}, "body": {"mode": "raw", "raw": "{\"usuario\":{\"id\":{{touristId}}},\"estado\":\"PENDIENTE\",\"total\":0}", "options": {"raw": {"language": "json"}}}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Orden creada responde 201', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('orderId', pm.response.json().id);"]}}]
-        },
-        {
-          "name": "Agregar ítem a la orden",
-          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/items-orden", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{touristToken}}", "type": "string"}]}, "body": {"mode": "raw", "raw": "{\"cantidad\":2,\"orden\":{\"id\":{{orderId}}},\"comida\":{\"id\":{{foodId}}}}", "options": {"raw": {"language": "json"}}}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Ítem creado responde 201', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('itemId', pm.response.json().id);"]}}]
-        },
-        {
-          "name": "Validación: comida sin precio",
-          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/comidas", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{ownerToken}}", "type": "string"}]}, "body": {"mode": "raw", "raw": "{\"nombre\":\"Inválida\"}", "options": {"raw": {"language": "json"}}}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Validación responde 400', function () { pm.response.to.have.status(400); });"]}}]
-        },
-        {
-          "name": "404: categoría inexistente",
-          "request": {"method": "GET", "url": "{{baseUrl}}/api/categorias/9223372036854775807"},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('ID inexistente responde 404', function () { pm.response.to.have.status(404); });"]}}]
-        }
-      ]
-    },
-    {
-      "name": "Regresión: aislamiento entre usuarios (esperado 403)",
-      "item": [
-        {
-          "name": "Propietario B no puede actualizar lugar de A",
-          "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/lugares/{{placeId}}", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{owner2Token}}", "type": "string"}]}, "body": {"mode": "raw", "raw": "{\"nombre\":\"Intento cruzado\"}", "options": {"raw": {"language": "json"}}}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Debe denegar la modificación ajena con 403', function () { pm.response.to.have.status(403); });"]}}]
-        },
-        {
-          "name": "TURISTA B no puede actualizar reseña de A",
-          "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/resenas/{{reviewId}}", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{tourist2Token}}", "type": "string"}]}, "body": {"mode": "raw", "raw": "{\"comentario\":\"Intento cruzado\"}", "options": {"raw": {"language": "json"}}}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Debe denegar la modificación ajena con 403', function () { pm.response.to.have.status(403); });"]}}]
-        },
-        {
-          "name": "Otro usuario no puede cambiar estado de orden ajena",
-          "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/ordenes/{{orderId}}/estado", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{owner2Token}}", "type": "string"}]}, "body": {"mode": "raw", "raw": "{\"estado\":\"CONFIRMADA\"}", "options": {"raw": {"language": "json"}}}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Debe denegar la modificación ajena con 403', function () { pm.response.to.have.status(403); });"]}}]
-        },
-        {
-          "name": "Otro usuario no puede editar ítem ajeno",
-          "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/items-orden/{{itemId}}", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{owner2Token}}", "type": "string"}]}, "body": {"mode": "raw", "raw": "{\"cantidad\":3}", "options": {"raw": {"language": "json"}}}},
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Debe denegar la modificación ajena con 403', function () { pm.response.to.have.status(403); });"]}}]
-        }
-      ]
-    }
-  ],
-  "variable": [
-    {"key": "baseUrl", "value": "http://localhost:8081"},
-    {"key": "adminEmail", "value": ""},
-    {"key": "adminPassword", "value": ""},
-    {"key": "invalidPassword", "value": ""},
-    {"key": "unusedEmail", "value": ""},
-    {"key": "unusedPassword", "value": ""},
-    {"key": "touristName", "value": ""},
-    {"key": "touristEmail", "value": ""},
-    {"key": "touristPassword", "value": ""},
-    {"key": "tourist2Name", "value": ""},
-    {"key": "tourist2Email", "value": ""},
-    {"key": "tourist2Password", "value": ""},
-    {"key": "ownerName", "value": ""},
-    {"key": "ownerEmail", "value": ""},
-    {"key": "ownerPassword", "value": ""},
-    {"key": "owner2Name", "value": ""},
-    {"key": "owner2Email", "value": ""},
-    {"key": "owner2Password", "value": ""},
-    {"key": "adminToken", "value": ""},
-    {"key": "touristToken", "value": ""},
-    {"key": "tourist2Token", "value": ""},
-    {"key": "ownerToken", "value": ""},
-    {"key": "owner2Token", "value": ""},
-    {"key": "categoryId", "value": ""},
-    {"key": "ownerId", "value": ""},
-    {"key": "touristId", "value": ""},
-    {"key": "placeId", "value": ""},
-    {"key": "foodId", "value": ""},
-    {"key": "serviceId", "value": ""},
-    {"key": "eventId", "value": ""},
-    {"key": "reviewId", "value": ""},
-    {"key": "orderId", "value": ""},
-    {"key": "itemId", "value": ""},
-    {"key": "demoSuffix", "value": "demo-postman"},
-    {"key": "catalogPath", "value": "categorias"}
-  ]
+    "info":  {
+                 "_postman_id":  "71d0d5f0-b602-4c62-9c2c-bc1699eab906",
+                 "name":  "Explora Mocoa - API verificada",
+                 "description":  "Peticiones HTTP verificadas contra el cÃƒÂ³digo actualizado en http://localhost:8081 (55/55 comprobaciones aprobadas). Rellena credenciales localmente. Los JWT se guardan en variables de colecciÃƒÂ³n y no estÃƒÂ¡n incluidos. Las regresiones de propiedad esperan 403 para usuarios ajenos.",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "item":  [
+                 {
+                     "name":  "AutenticaciÃƒÂ³n",
+                     "item":  [
+                                  {
+                                      "name":  "Login ADMIN",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/auth/login",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"correo\":\"{{adminEmail}}\",\"contrasena\":\"{{adminPassword}}\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Login ADMIN responde 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "if (pm.response.code === 200) { pm.collectionVariables.set(\u0027adminToken\u0027, pm.response.json().token); }"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Registrar TURISTA A",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/auth/register",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"nombre\":\"{{touristName}}\",\"correo\":\"{{touristEmail}}\",\"contrasena\":\"{{touristPassword}}\",\"rol\":\"TURISTA\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Registro TURISTA responde 201\u0027, function () { pm.response.to.have.status(201); });",
+                                                                                    "if (pm.response.code === 201) { pm.collectionVariables.set(\u0027touristToken\u0027, pm.response.json().token); }"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Registrar TURISTA B (prueba de propiedad)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/auth/register",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"nombre\":\"{{tourist2Name}}\",\"correo\":\"{{tourist2Email}}\",\"contrasena\":\"{{tourist2Password}}\",\"rol\":\"TURISTA\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Registro TURISTA B responde 201\u0027, function () { pm.response.to.have.status(201); });",
+                                                                                    "if (pm.response.code === 201) { pm.collectionVariables.set(\u0027tourist2Token\u0027, pm.response.json().token); }"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Registrar PROPIETARIO A",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/auth/register",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"nombre\":\"{{ownerName}}\",\"correo\":\"{{ownerEmail}}\",\"contrasena\":\"{{ownerPassword}}\",\"rol\":\"PROPIETARIO\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Registro PROPIETARIO responde 201\u0027, function () { pm.response.to.have.status(201); });",
+                                                                                    "if (pm.response.code === 201) { pm.collectionVariables.set(\u0027ownerToken\u0027, pm.response.json().token); }"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Registrar PROPIETARIO B (prueba de propiedad)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/auth/register",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"nombre\":\"{{owner2Name}}\",\"correo\":\"{{owner2Email}}\",\"contrasena\":\"{{owner2Password}}\",\"rol\":\"PROPIETARIO\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Registro PROPIETARIO B responde 201\u0027, function () { pm.response.to.have.status(201); });",
+                                                                                    "if (pm.response.code === 201) { pm.collectionVariables.set(\u0027owner2Token\u0027, pm.response.json().token); }"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Login invÃƒÂ¡lido",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/auth/login",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"correo\":\"{{adminEmail}}\",\"contrasena\":\"{{invalidPassword}}\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Credenciales incorrectas responden 401\u0027, function () { pm.response.to.have.status(401); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Intentar auto-registro ADMIN",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/auth/register",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"nombre\":\"No permitido\",\"correo\":\"{{unusedEmail}}\",\"contrasena\":\"{{unusedPassword}}\",\"rol\":\"ADMIN\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Auto-registro ADMIN responde 400\u0027, function () { pm.response.to.have.status(400); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Roles y catÃƒÂ¡logos",
+                     "item":  [
+                                  {
+                                      "name":  "Listar categorÃƒÂ­as pÃƒÂºblicas (guarda categoryId)",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/categorias"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027CategorÃƒÂ­as pÃƒÂºblicas responden 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "const rows = pm.response.json(); if (rows.length) pm.collectionVariables.set(\u0027categoryId\u0027, rows[0].id);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "ADMIN listar usuarios (guarda IDs por correo)",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/usuarios",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{adminToken}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027ADMIN lista usuarios con 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "const rows = pm.response.json();",
+                                                                                    "const owner = rows.find(x =\u003e x.correo === pm.collectionVariables.get(\u0027ownerEmail\u0027));",
+                                                                                    "const tourist = rows.find(x =\u003e x.correo === pm.collectionVariables.get(\u0027touristEmail\u0027));",
+                                                                                    "if (owner) pm.collectionVariables.set(\u0027ownerId\u0027, owner.id);",
+                                                                                    "if (tourist) pm.collectionVariables.set(\u0027touristId\u0027, tourist.id);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "TURISTA no puede listar usuarios",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/usuarios",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{touristToken}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Permiso denegado responde 403\u0027, function () { pm.response.to.have.status(403); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Usuarios sin token",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/usuarios",
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Falta de autenticaciÃƒÂ³n responde 401\u0027, function () { pm.response.to.have.status(401); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "TURISTA no puede crear categorÃƒÂ­a",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/categorias",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{touristToken}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"nombre\":\"No permitido\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027TURISTA recibe 403\u0027, function () { pm.response.to.have.status(403); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "GET pÃƒÂºblicos de los mÃƒÂ³dulos de catÃƒÂ¡logo",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/{{catalogPath}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Lectura del catÃƒÂ¡logo responde 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Listar lugares turÃƒÂ­sticos pÃƒÂºblicos",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/lugares"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Lugares responden 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Listar comidas pÃƒÂºblicas",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/comidas"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Comidas responden 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Listar servicios pÃƒÂºblicos",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/servicios"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Servicios responden 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Listar eventos pÃƒÂºblicos",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/eventos"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Eventos responden 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Listar reseÃƒÂ±as pÃƒÂºblicas",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/resenas"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027ReseÃƒÂ±as responden 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Listar ÃƒÂ³rdenes autenticado",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/ordenes",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{touristToken}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Ãƒâ€œrdenes responden 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Listar ÃƒÂ­tems autenticado",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/items-orden",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{touristToken}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027ÃƒÂtems responden 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "CRUD y validaciones",
+                     "item":  [
+                                  {
+                                      "name":  "Crear lugar con categorÃƒÂ­a existente",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/lugares",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{ownerToken}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"nombre\":\"{{demoSuffix}} lugar\",\"descripcion\":\"Prueba Postman\",\"ubicacion\":\"Mocoa\",\"latitud\":4.55,\"longitud\":-75.88,\"categoria\":{\"id\":{{categoryId}}},\"usuario\":{\"id\":{{ownerId}}}}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Lugar creado responde 201\u0027, function () { pm.response.to.have.status(201); });",
+                                                                                    "if (pm.response.code === 201) pm.collectionVariables.set(\u0027placeId\u0027, pm.response.json().id);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Crear comida",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/comidas",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{ownerToken}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"nombre\":\"{{demoSuffix}} comida\",\"descripcion\":\"Prueba Postman\",\"tipo\":\"Local\",\"precio\":12500}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Comida creada responde 201\u0027, function () { pm.response.to.have.status(201); });",
+                                                                                    "if (pm.response.code === 201) pm.collectionVariables.set(\u0027foodId\u0027, pm.response.json().id);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Crear servicio para el lugar",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/servicios",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{ownerToken}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"nombre\":\"{{demoSuffix}} servicio\",\"descripcion\":\"Prueba Postman\",\"precio\":10000,\"lugarTuristico\":{\"id\":{{placeId}}}}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Servicio creado responde 201\u0027, function () { pm.response.to.have.status(201); });",
+                                                                                    "if (pm.response.code === 201) pm.collectionVariables.set(\u0027serviceId\u0027, pm.response.json().id);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Crear evento",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/eventos",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{ownerToken}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"nombre\":\"{{demoSuffix}} evento\",\"descripcion\":\"Prueba Postman\",\"fecha\":\"2027-01-15T10:00:00\",\"categoria\":\"Cultural\",\"lugarTuristico\":{\"id\":{{placeId}}},\"usuario\":{\"id\":{{ownerId}}}}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Evento creado responde 201\u0027, function () { pm.response.to.have.status(201); });",
+                                                                                    "if (pm.response.code === 201) pm.collectionVariables.set(\u0027eventId\u0027, pm.response.json().id);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Crear reseÃƒÂ±a",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/resenas",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{touristToken}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"calificacion\":5,\"comentario\":\"Prueba Postman\",\"usuario\":{\"id\":{{touristId}}},\"lugarTuristico\":{\"id\":{{placeId}}}}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027ReseÃƒÂ±a creada responde 201\u0027, function () { pm.response.to.have.status(201); });",
+                                                                                    "if (pm.response.code === 201) pm.collectionVariables.set(\u0027reviewId\u0027, pm.response.json().id);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Crear orden",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/ordenes",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{touristToken}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"usuario\":{\"id\":{{touristId}}},\"estado\":\"PENDIENTE\",\"total\":0}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Orden creada responde 201\u0027, function () { pm.response.to.have.status(201); });",
+                                                                                    "if (pm.response.code === 201) pm.collectionVariables.set(\u0027orderId\u0027, pm.response.json().id);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Agregar ÃƒÂ­tem a la orden",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/items-orden",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{touristToken}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"cantidad\":2,\"orden\":{\"id\":{{orderId}}},\"comida\":{\"id\":{{foodId}}}}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027ÃƒÂtem creado responde 201\u0027, function () { pm.response.to.have.status(201); });",
+                                                                                    "if (pm.response.code === 201) pm.collectionVariables.set(\u0027itemId\u0027, pm.response.json().id);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "ValidaciÃƒÂ³n: comida sin precio",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/comidas",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{ownerToken}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"nombre\":\"InvÃƒÂ¡lida\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027ValidaciÃƒÂ³n responde 400\u0027, function () { pm.response.to.have.status(400); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "404: categorÃƒÂ­a inexistente",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/categorias/9223372036854775807"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027ID inexistente responde 404\u0027, function () { pm.response.to.have.status(404); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\"nombre\":\"{{demoSuffix}} comida actualizada\",\"descripcion\":\"Prueba de actualizaciÃ³n\",\"tipo\":\"Local\",\"precio\":15000}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/comidas/{{foodId}}",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "comidas",
+                                                                               "{{foodId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "type":  "string",
+                                                                                      "value":  "{{ownerToken}}"
+                                                                                  }
+                                                                              ],
+                                                                   "type":  "bearer"
+                                                               }
+                                                  },
+                                      "name":  "Actualizar comida",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Actualizar comida - estado HTTP 200\", function () {\n    pm.response.to.have.status(200);\n});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\"nombre\":\"{{demoSuffix}} servicio actualizado\",\"descripcion\":\"Prueba de actualizaciÃ³n\",\"precio\":12000,\"lugarTuristico\":{\"id\":{{placeId}}}}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/servicios/{{serviceId}}",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "servicios",
+                                                                               "{{serviceId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "type":  "string",
+                                                                                      "value":  "{{ownerToken}}"
+                                                                                  }
+                                                                              ],
+                                                                   "type":  "bearer"
+                                                               }
+                                                  },
+                                      "name":  "Actualizar servicio",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Actualizar servicio - estado HTTP 200\", function () {\n    pm.response.to.have.status(200);\n});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\"nombre\":\"Prueba sin token\",\"tipo\":\"Local\",\"precio\":10000}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/comidas",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "comidas"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Comida sin token",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Comida sin token - estado HTTP 401\", function () {\n    pm.response.to.have.status(401);\n});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\"nombre\":\"Prueba sin token\",\"precio\":10000,\"lugarTuristico\":{\"id\":{{placeId}}}}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/servicios",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "servicios"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Servicio sin token",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Servicio sin token - estado HTTP 401\", function () {\n    pm.response.to.have.status(401);\n});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\"nombre\":\"Prueba turista\",\"tipo\":\"Local\",\"precio\":10000}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/comidas",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "comidas"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "type":  "string",
+                                                                                      "value":  "{{touristToken}}"
+                                                                                  }
+                                                                              ],
+                                                                   "type":  "bearer"
+                                                               }
+                                                  },
+                                      "name":  "TURISTA no puede crear comida",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"TURISTA no puede crear comida - estado HTTP 403\", function () {\n    pm.response.to.have.status(403);\n});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\"nombre\":\"Prueba turista\",\"precio\":10000,\"lugarTuristico\":{\"id\":{{placeId}}}}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/servicios",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "servicios"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "type":  "string",
+                                                                                      "value":  "{{touristToken}}"
+                                                                                  }
+                                                                              ],
+                                                                   "type":  "bearer"
+                                                               }
+                                                  },
+                                      "name":  "TURISTA no puede crear servicio",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"TURISTA no puede crear servicio - estado HTTP 403\", function () {\n    pm.response.to.have.status(403);\n});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\"nombre\":\"No debe actualizarse\",\"tipo\":\"Local\",\"precio\":10000}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/comidas/{{foodId}}",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "comidas",
+                                                                               "{{foodId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "type":  "string",
+                                                                                      "value":  "{{touristToken}}"
+                                                                                  }
+                                                                              ],
+                                                                   "type":  "bearer"
+                                                               }
+                                                  },
+                                      "name":  "TURISTA no puede actualizar comida",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"TURISTA no puede actualizar comida - estado HTTP 403\", function () {\n    pm.response.to.have.status(403);\n});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\"nombre\":\"No debe actualizarse\",\"precio\":10000,\"lugarTuristico\":{\"id\":{{placeId}}}}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/servicios/{{serviceId}}",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "servicios",
+                                                                               "{{serviceId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "type":  "string",
+                                                                                      "value":  "{{touristToken}}"
+                                                                                  }
+                                                                              ],
+                                                                   "type":  "bearer"
+                                                               }
+                                                  },
+                                      "name":  "TURISTA no puede actualizar servicio",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"TURISTA no puede actualizar servicio - estado HTTP 403\", function () {\n    pm.response.to.have.status(403);\n});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "RegresiÃƒÂ³n: aislamiento entre usuarios (esperado 403)",
+                     "item":  [
+                                  {
+                                      "name":  "Propietario B no puede actualizar lugar de A",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/lugares/{{placeId}}",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{owner2Token}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"nombre\":\"Intento cruzado\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Debe denegar la modificaciÃƒÂ³n ajena con 403\u0027, function () { pm.response.to.have.status(403); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "TURISTA B no puede actualizar reseÃƒÂ±a de A",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/resenas/{{reviewId}}",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{tourist2Token}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"comentario\":\"Intento cruzado\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Debe denegar la modificaciÃƒÂ³n ajena con 403\u0027, function () { pm.response.to.have.status(403); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Otro usuario no puede cambiar estado de orden ajena",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/ordenes/{{orderId}}/estado",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{owner2Token}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"estado\":\"CONFIRMADA\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Debe denegar la modificaciÃƒÂ³n ajena con 403\u0027, function () { pm.response.to.have.status(403); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Otro usuario no puede editar ÃƒÂ­tem ajeno",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/items-orden/{{itemId}}",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{owner2Token}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"cantidad\":3}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Debe denegar la modificaciÃƒÂ³n ajena con 403\u0027, function () { pm.response.to.have.status(403); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 }
+             ],
+    "variable":  [
+                     {
+                         "key":  "baseUrl",
+                         "value":  "http://localhost:8081"
+                     },
+                     {
+                         "key":  "adminEmail",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "adminPassword",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "invalidPassword",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "unusedEmail",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "unusedPassword",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "touristName",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "touristEmail",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "touristPassword",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "tourist2Name",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "tourist2Email",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "tourist2Password",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "ownerName",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "ownerEmail",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "ownerPassword",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "owner2Name",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "owner2Email",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "owner2Password",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "adminToken",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "touristToken",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "tourist2Token",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "ownerToken",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "owner2Token",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "categoryId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "ownerId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "touristId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "placeId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "foodId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "serviceId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "eventId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "reviewId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "orderId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "itemId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "demoSuffix",
+                         "value":  "demo-postman"
+                     },
+                     {
+                         "key":  "catalogPath",
+                         "value":  "categorias"
+                     },
+                     {
+                         "key":  "foodDeleteId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "serviceDeleteId",
+                         "type":  "string",
+                         "value":  ""
+                     }
+                 ]
 }
